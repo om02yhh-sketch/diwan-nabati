@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ديوان النبطي — تفسير الكلمات واستحضار الأبيات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Tajawal:wght@300;400;500;700;900&family=Reem+Kufi:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-1:#f4e8c9;
+    --bg-2:#ecdcb4;
+    --paper:#faf2dc;
+    --ink:#4a2f1e;
+    --ink-strong:#3a2213;
+    --brown:#5c3a22;
+    --brown-dark:#432712;
+    --brown-light:#8a5a34;
+    --rust:#a5471f;
+    --line:rgba(90,58,30,0.32);
+    --line-soft:rgba(90,58,30,0.16);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at 50% -10%, var(--bg-1), var(--bg-2) 65%);
+    color:var(--ink);
+    font-family:'Tajawal', sans-serif;
+    line-height:1.8;
+    min-height:100vh;
+  }
+  ::selection{background:var(--brown); color:var(--paper);}
+
+  /* ---------- ornate divider (signature element) ---------- */
+  .ornament{
+    display:flex; align-items:center; gap:18px;
+    max-width:520px; margin:0 auto;
+  }
+  .ornament .rule{
+    flex:1; height:1px;
+    background:linear-gradient(90deg, transparent, var(--line) 30%, var(--line) 70%, transparent);
+  }
+  .ornament svg{ flex-shrink:0; }
+
+  /* ---------- nav ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(244,232,201,0.86);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .nav-wrap{
+    max-width:900px; margin:0 auto; padding:14px 24px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  nav.tabs{ display:flex; gap:4px; background:rgba(90,58,30,0.06); padding:4px; border-radius:999px; border:1px solid var(--line-soft);}
+  nav.tabs button{
+    font-family:'Tajawal',sans-serif; font-weight:700; font-size:0.92rem;
+    background:transparent; border:none; color:var(--brown-light);
+    padding:9px 22px; border-radius:999px; cursor:pointer; transition:all .25s;
+  }
+  nav.tabs button.active{ background:var(--brown); color:var(--paper); }
+  nav.tabs button:not(.active):hover{ color:var(--brown-dark); }
+
+  /* ---------- hero ---------- */
+  .hero{
+    max-width:640px; margin:0 auto; padding:52px 24px 8px;
+    text-align:center;
+  }
+  .hero h1{
+    font-family:'Amiri', serif; font-weight:700; font-size:clamp(2.4rem,6vw,3.4rem);
+    margin:22px 0 14px; color:var(--brown-dark);
+  }
+  .hero-sub{ color:var(--ink); opacity:0.8; font-size:1rem; max-width:480px; margin:0 auto 22px;}
+
+  /* ---------- search area ---------- */
+  .search-area{ max-width:640px; margin:34px auto 0; padding:0 24px; }
+  .label-line{ text-align:right; color:var(--brown-dark); font-weight:700; font-size:1.02rem; margin-bottom:12px;}
+
+  .search-box{ display:flex; gap:12px; }
+  .search-box input{
+    flex:1;
+    background:var(--paper);
+    border:1.5px solid var(--line);
+    border-radius:14px;
+    padding:18px 20px;
+    color:var(--ink-strong);
+    font-family:'Amiri', serif; font-size:1.3rem;
+    outline:none; transition:border-color .2s, box-shadow .2s;
+    text-align:right;
+  }
+  .search-box input:focus{ border-color:var(--brown); box-shadow:0 0 0 3px rgba(92,58,34,0.1);}
+  .search-box input::placeholder{ color:var(--brown-light); opacity:0.55; font-family:'Tajawal',sans-serif; font-size:1rem;}
+
+  button.primary{
+    background:var(--brown); color:var(--paper); border:none; border-radius:14px;
+    padding:0 28px; font-family:'Tajawal',sans-serif; font-weight:900; font-size:1.02rem;
+    cursor:pointer; transition:background .2s, transform .1s;
+  }
+  button.primary:hover{ background:var(--brown-dark); }
+  button.primary:active{ transform:scale(0.97); }
+  button.primary:disabled{ opacity:0.5; cursor:progress; }
+
+  .verse-search{
+    margin-top:16px; position:relative;
+  }
+  .verse-search input{
+    width:100%;
+    background:transparent;
+    border:1.5px solid var(--line);
+    border-radius:999px;
+    padding:16px 52px 16px 20px;
+    color:var(--ink-strong);
+    font-family:'Tajawal',sans-serif; font-size:1rem; font-weight:500;
+    outline:none; transition:border-color .2s;
+    text-align:center;
+  }
+  .verse-search input:focus{ border-color:var(--brown); }
+  .verse-search input::placeholder{ color:var(--brown-light); opacity:0.7; }
+  .verse-search .icon{
+    position:absolute; right:20px; top:50%; transform:translateY(-50%);
+    color:var(--brown-light); pointer-events:none;
+  }
+
+  .hint-words{ margin-top:16px; display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end;}
+  .hint-words span{
+    font-size:0.85rem; color:var(--brown-dark); background:rgba(90,58,30,0.06);
+    border:1px solid var(--line-soft); padding:5px 14px; border-radius:999px; cursor:pointer; transition:.2s;
+  }
+  .hint-words span:hover{ background:rgba(90,58,30,0.12); }
+
+  /* ---------- empty state quote ---------- */
+  .empty-state{
+    max-width:520px; margin:56px auto 0; padding:0 24px; text-align:center;
+  }
+  .empty-state .quote{
+    font-family:'Amiri Quran','Amiri',serif; font-size:1.6rem; color:var(--brown-dark);
+    margin-bottom:14px;
+  }
+  .empty-state .sub{ color:var(--ink); opacity:0.65; font-size:0.95rem; }
+
+  /* ---------- containers ---------- */
+  main{ max-width:640px; margin:0 auto; padding:12px 24px 90px; }
+  section.view{ display:none; }
+  section.view.active{ display:block; }
+
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line-soft);
+    border-radius:18px;
+    padding:28px;
+    margin-top:28px;
+    box-shadow: 0 12px 28px rgba(90,58,30,0.10);
+  }
+
+  .result-word{
+    font-family:'Amiri', serif; font-size:2.2rem; color:var(--brown-dark);
+    margin-bottom:4px; text-align:center;
+  }
+  .result-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:20px;}
+  @media(max-width:520px){ .result-grid{ grid-template-columns:1fr; } }
+  .field{
+    background:rgba(90,58,30,0.045); border-radius:12px; padding:16px 18px;
+    border-right:3px solid var(--brown-light);
+  }
+  .field.rust{ border-right-color:var(--rust); }
+  .field.full{ grid-column:1/-1; }
+  .field h4{
+    margin:0 0 8px; font-family:'Reem Kufi',sans-serif; font-weight:600; font-size:0.82rem;
+    color:var(--brown); letter-spacing:0.02em;
+  }
+  .field p{ margin:0; color:var(--ink-strong); font-size:0.98rem; }
+
+  .verses-title{
+    font-family:'Reem Kufi', sans-serif; font-size:1rem; color:var(--brown-dark);
+    margin:30px 0 14px; display:flex; align-items:center; gap:10px;
+  }
+  .verses-title::after{ content:""; flex:1; height:1px; background:var(--line-soft); }
+
+  .verse-card{
+    background:rgba(90,58,30,0.04); border:1px solid var(--line-soft); border-radius:14px;
+    padding:20px 22px; margin-bottom:12px;
+  }
+  .verse-card .bait{
+    font-family:'Amiri', serif; font-size:1.35rem; color:var(--ink-strong); line-height:2.2; text-align:center;
+  }
+  .verse-card .meta{
+    margin-top:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;
+    font-size:0.85rem; color:var(--brown-light);
+  }
+  .verse-card .meta .poet{ color:var(--brown-dark); font-weight:700; }
+  .no-verse-note{
+    font-size:0.9rem; color:var(--brown-light); background:rgba(90,58,30,0.05);
+    border:1px dashed var(--line); border-radius:12px; padding:16px 18px; text-align:center;
+  }
+
+  /* ---------- poem analysis view ---------- */
+  textarea{
+    width:100%; min-height:200px; resize:vertical;
+    background:var(--paper); border:1.5px solid var(--line); border-radius:16px;
+    color:var(--ink-strong); font-family:'Amiri', serif; font-size:1.2rem; line-height:2.1;
+    padding:22px; outline:none; text-align:center;
+  }
+  textarea:focus{ border-color:var(--brown); }
+  .analyze-row{ display:flex; justify-content:flex-start; margin-top:16px; }
+
+  .analysis-section{ margin-bottom:22px; }
+  .analysis-section h3{
+    font-family:'Reem Kufi', sans-serif; font-size:1.05rem; color:var(--brown-dark);
+    margin:0 0 10px; display:flex; align-items:center; gap:10px;
+  }
+  .analysis-section h3::after{ content:""; flex:1; height:1px; background:var(--line-soft); }
+  .vb-item{
+    border-right:2px solid var(--brown-light); padding:6px 16px; margin-bottom:10px;
+  }
+  .vb-item .v{ font-family:'Amiri',serif; font-size:1.15rem; color:var(--brown-dark); }
+  .vb-item .e{ font-size:0.95rem; color:var(--ink); opacity:0.8; margin-top:4px;}
+  .word-chip{
+    display:inline-block; background:rgba(90,58,30,0.06); border:1px solid var(--line-soft);
+    border-radius:10px; padding:8px 14px; margin:4px; font-size:0.9rem;
+  }
+  .word-chip b{ color:var(--brown-dark); }
+
+  /* ---------- loading ---------- */
+  .loader{ display:flex; align-items:center; justify-content:center; gap:12px; color:var(--brown-light); padding:26px 4px;}
+  .dots::after{ content:''; animation:dots 1.4s infinite steps(4); }
+  @keyframes dots{ 0%{content:'';} 25%{content:'.';} 50%{content:'..';} 75%{content:'...';} 100%{content:'';} }
+
+  .error-box{
+    color:#7a2c12; background:rgba(165,71,31,0.1); border:1px solid var(--rust);
+    border-radius:12px; padding:14px 16px; font-size:0.9rem; text-align:center;
+  }
+
+  footer{
+    text-align:center; padding:30px 24px 60px; color:var(--brown-light); font-size:0.8rem; opacity:0.85;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav-wrap">
+    <nav class="tabs">
+      <button class="active" data-view="dict">معجم المفردات</button>
+      <button data-view="poem">تحليل القصائد</button>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="ornament">
+    <span class="rule"></span>
+    <svg width="26" height="26" viewBox="0 0 26 26"><g fill="none" stroke="#5c3a22" stroke-width="1.3"><path d="M13 2 L15 11 L24 13 L15 15 L13 24 L11 15 L2 13 L11 11 Z"/><circle cx="13" cy="13" r="2.6"/></g></svg>
+    <span class="rule"></span>
+  </div>
+  <h1>ديوان النبطي</h1>
+  <p class="hero-sub">تفسيرٌ للكلمات النبطية، واستحضارٌ لأبياتٍ من تراث الجزيرة</p>
+  <div class="ornament">
+    <span class="rule"></span>
+    <svg width="26" height="26" viewBox="0 0 26 26"><g fill="none" stroke="#5c3a22" stroke-width="1.3"><path d="M13 2 L15 11 L24 13 L15 15 L13 24 L11 15 L2 13 L11 11 Z"/><circle cx="13" cy="13" r="2.6"/></g></svg>
+    <span class="rule"></span>
+  </div>
+</div>
+
+<main>
+
+  <!-- ========== DICTIONARY VIEW ========== -->
+  <section class="view active" id="view-dict">
+    <div class="search-area">
+      <div class="label-line">اكتب كلمة نبطية لتفسيرها</div>
+      <div class="search-box">
+        <input id="wordInput" type="text" placeholder="مثال: الونّة، يبنّي، مهيا" />
+        <button class="primary" id="searchBtn">تفسير</button>
+      </div>
+
+      <div class="verse-search">
+        <input id="verseThemeInput" type="text" placeholder="ابحث عن أبيات شعرية" />
+        <span class="icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </span>
+      </div>
+
+      <div class="hint-words">
+        <span data-w="الونّة">الونّة</span>
+        <span data-w="يبنّي">يبنّي</span>
+        <span data-w="مهيا">مهيا</span>
+        <span data-w="الليا">الليا</span>
+        <span data-w="خذوة">خذوة</span>
+      </div>
+    </div>
+
+    <div class="empty-state" id="dictEmpty">
+      <div class="quote">"الشعرُ ديوانُ العربِ"</div>
+      <div class="sub">اكتب كلمة لتبدأ رحلتك في التفسير والشعر</div>
+    </div>
+
+    <div id="dictResult"></div>
+    <div id="verseSearchResult"></div>
+  </section>
+
+  <!-- ========== POEM ANALYSIS VIEW ========== -->
+  <section class="view" id="view-poem">
+    <div class="search-area">
+      <div class="label-line">ألصق القصيدة أو الأبيات هنا</div>
+      <textarea id="poemInput" placeholder="اكتب أو الصق الأبيات هنا…"></textarea>
+      <div class="analyze-row">
+        <button class="primary" id="analyzeBtn">حلّل القصيدة</button>
+      </div>
+    </div>
+
+    <div class="empty-state" id="poemEmpty">
+      <div class="quote">"في كل بيتٍ حكاية"</div>
+      <div class="sub">ألصق قصيدتك ليكشف لك الديوان معانيها وصورها ووزنها</div>
+    </div>
+
+    <div id="poemResult"></div>
+  </section>
+
+</main>
+
+<footer>
+  ديوان النبطي — التفسيرات والتحليلات مُولّدة بمساعدة الذكاء الاصطناعي وقد تحتمل الخطأ. الأبيات المعروضة تُذكر مع مصدرها إن كان موثّقًا، وإلا تُعرض كأمثلة توضيحية غير منسوبة.
+</footer>
+
+<script>
+  // ---------- tab switching ----------
+  const tabs = document.querySelectorAll('nav.tabs button');
+  const views = { dict: document.getElementById('view-dict'), poem: document.getElementById('view-poem') };
+  tabs.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      tabs.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      Object.values(views).forEach(v=>v.classList.remove('active'));
+      views[btn.dataset.view].classList.add('active');
+    });
+  });
+
+  // ---------- helper: call Claude (via secure Netlify Function proxy) ----------
+  async function askClaude(systemPrompt, userPrompt){
+    const response = await fetch("/.netlify/functions/claude", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        system: systemPrompt,
+        messages: [{ role: "user", content: userPrompt }]
+      })
+    });
+    if(!response.ok){
+      const errBody = await response.json().catch(()=>({}));
+      throw new Error(errBody.error || "تعذّر الاتصال بخدمة التحليل");
+    }
+    const data = await response.json();
+    const text = data.content.map(b => b.text || "").join("\n");
+    const clean = text.replace(/```json|```/g, "").trim();
+    return JSON.parse(clean);
+  }
+
+  function loaderHTML(msg){
+    return `<div class="card loader"><span class="dots">${msg}</span></div>`;
+  }
+  function errorHTML(msg){
+    return `<div class="card"><div class="error-box">${msg}</div></div>`;
+  }
+
+  // ---------- DICTIONARY ----------
+  const dictSystem = `أنت خبير موسوعي في اللهجات النبطية والشعر النبطي والتراث الشعري لمنطقة الجزيرة العربية.
+مهمتك: تفسير كلمة نبطية/عامية يدخلها المستخدم، ثم البحث في ذاكرتك عن أبيات شعرية نبطية حقيقية وموثقة استُخدمت فيها هذه الكلمة أو أحد تصاريفها.
+قواعد صارمة يجب اتباعها دون استثناء:
+- لا تختلق أبدًا بيتًا شعريًا أو تنسبه لشاعر ما لم تكن واثقًا تمامًا من صحة نسبته. نسبة بيت غير صحيح لشاعر حقيقي خطأ فادح.
+- إذا لم تكن متأكدًا من وجود بيت موثق، أعد مصفوفة "verses" فارغة واذكر في "verses_note" أنه لا تتوفر شواهد موثقة حاليًا، ولا تخترع بديلاً.
+- لا تكتب أي مقدمة أو خاتمة، فقط كائن JSON صافٍ دون أي نص إضافي أو علامات ```.
+أعد الإجابة بصيغة JSON بالضبط بالمفاتيح التالية:
+{
+  "word": "الكلمة كما كتبها المستخدم",
+  "meaning_linguistic": "المعنى اللغوي/الأصل اللغوي للكلمة",
+  "meaning_folk": "المعنى المقصود في البيئة الشعبية والشعر النبطي",
+  "context": "السياق الذي تُستخدم فيه الكلمة عادة",
+  "example": "جملة أو تعبير شعبي يوضح استخدامها في الحديث اليومي",
+  "verses": [ {"verse": "نص البيت", "poet": "اسم الشاعر أو null إن لم يُعرف بدقة", "source": "المصدر إن وُجد أو null", "note": "ملاحظة قصيرة عن درجة التوثق"} ],
+  "verses_note": "نص يوضح حال الشواهد إن كانت المصفوفة فارغة أو الشواهد غير مؤكدة تمامًا، وإلا اتركه فارغًا"
+}`;
+
+  async function searchWord(word){
+    document.getElementById('dictEmpty').style.display = 'none';
+    document.getElementById('verseSearchResult').innerHTML = '';
+    const box = document.getElementById('dictResult');
+    box.innerHTML = loaderHTML('جارٍ البحث في المعجم والدواوين');
+    document.getElementById('searchBtn').disabled = true;
+    try{
+      const r = await askClaude(dictSystem, `فسّر لي كلمة: "${word}"`);
+      renderDict(r);
+    }catch(e){
+      box.innerHTML = errorHTML('تعذّر جلب التفسير الآن، حاول مرة أخرى بعد قليل. (' + e.message + ')');
+    }finally{
+      document.getElementById('searchBtn').disabled = false;
+    }
+  }
+
+  function renderDict(r){
+    const box = document.getElementById('dictResult');
+    let versesHTML = '';
+    if(r.verses && r.verses.length){
+      versesHTML = r.verses.map(v => `
+        <div class="verse-card">
+          <div class="bait">${v.verse}</div>
+          <div class="meta">
+            <span class="poet">${v.poet ? v.poet : 'شاعر غير محدد بدقة'}</span>
+            <span>${v.source ? v.source : (v.note || '')}</span>
+          </div>
+        </div>`).join('');
+    } else {
+      versesHTML = `<div class="no-verse-note">${r.verses_note || 'لا تتوفر حاليًا شواهد شعرية موثقة لهذه الكلمة في قاعدة المعرفة.'}</div>`;
+    }
+
+    box.innerHTML = `
+      <div class="card">
+        <div class="result-word">${r.word}</div>
+        <div class="result-grid">
+          <div class="field"><h4>المعنى اللغوي</h4><p>${r.meaning_linguistic || '—'}</p></div>
+          <div class="field"><h4>المعنى في البيئة الشعبية</h4><p>${r.meaning_folk || '—'}</p></div>
+          <div class="field rust"><h4>سياق الاستخدام</h4><p>${r.context || '—'}</p></div>
+          <div class="field full"><h4>مثال</h4><p>${r.example || '—'}</p></div>
+        </div>
+        <div class="verses-title">شواهد شعرية</div>
+        ${versesHTML}
+      </div>`;
+  }
+
+  document.getElementById('searchBtn').addEventListener('click', ()=>{
+    const w = document.getElementById('wordInput').value.trim();
+    if(w) searchWord(w);
+  });
+  document.getElementById('wordInput').addEventListener('keydown', e=>{
+    if(e.key === 'Enter'){ const w = e.target.value.trim(); if(w) searchWord(w); }
+  });
+  document.querySelectorAll('.hint-words span').forEach(s=>{
+    s.addEventListener('click', ()=>{
+      document.getElementById('wordInput').value = s.dataset.w;
+      searchWord(s.dataset.w);
+    });
+  });
+
+  // ---------- VERSE THEME SEARCH ----------
+  const verseSystem = `أنت باحث متخصص في الشعر النبطي وتراثه.
+مهمتك: عندما يدخل المستخدم موضوعًا أو كلمة مفتاحية، ابحث في ذاكرتك عن أبيات شعرية نبطية حقيقية وموثقة تتعلق بهذا الموضوع.
+قواعد صارمة:
+- لا تختلق أبدًا بيتًا أو تنسبه خطأ لشاعر. إن لم تكن متأكدًا من صحة النسبة، أعد "poet": null وأشر لذلك في "note".
+- إن لم تجد شواهد موثقة كافية، أعد مصفوفة "verses" فارغة مع توضيح في "note_general".
+- فقط كائن JSON صافٍ دون أي نص إضافي أو علامات ```.
+أعد الإجابة بالمفاتيح:
+{
+  "topic": "الموضوع كما كتبه المستخدم",
+  "verses": [ {"verse": "نص البيت", "poet": "اسم الشاعر أو null", "source": "المصدر أو null", "note": "ملاحظة قصيرة"} ],
+  "note_general": "نص توضيحي إن كانت النتائج فارغة أو غير مؤكدة، وإلا اتركه فارغًا"
+}`;
+
+  async function searchVerseTheme(topic){
+    document.getElementById('dictEmpty').style.display = 'none';
+    document.getElementById('dictResult').innerHTML = '';
+    const box = document.getElementById('verseSearchResult');
+    box.innerHTML = loaderHTML('جارٍ البحث في الدواوين عن أبيات ذات صلة');
+    try{
+      const r = await askClaude(verseSystem, `ابحث لي عن أبيات شعرية نبطية عن: "${topic}"`);
+      renderVerseSearch(r);
+    }catch(e){
+      box.innerHTML = errorHTML('تعذّر إتمام البحث الآن، حاول مرة أخرى بعد قليل. (' + e.message + ')');
+    }
+  }
+
+  function renderVerseSearch(r){
+    const box = document.getElementById('verseSearchResult');
+    let versesHTML = '';
+    if(r.verses && r.verses.length){
+      versesHTML = r.verses.map(v => `
+        <div class="verse-card">
+          <div class="bait">${v.verse}</div>
+          <div class="meta">
+            <span class="poet">${v.poet ? v.poet : 'شاعر غير محدد بدقة'}</span>
+            <span>${v.source ? v.source : (v.note || '')}</span>
+          </div>
+        </div>`).join('');
+    } else {
+      versesHTML = `<div class="no-verse-note">${r.note_general || 'لا تتوفر حاليًا شواهد شعرية موثقة حول هذا الموضوع.'}</div>`;
+    }
+    box.innerHTML = `
+      <div class="card">
+        <div class="verses-title" style="margin-top:0">أبيات عن «${r.topic}»</div>
+        ${versesHTML}
+      </div>`;
+  }
+
+  document.getElementById('verseThemeInput').addEventListener('keydown', e=>{
+    if(e.key === 'Enter'){ const t = e.target.value.trim(); if(t) searchVerseTheme(t); }
+  });
+
+  // ---------- POEM ANALYSIS ----------
+  const poemSystem = `أنت ناقد وباحث متخصص في الشعر النبطي وعروضه وأوزانه ومفرداته المحلية.
+مهمتك: تحليل قصيدة أو أبيات نبطية يدخلها المستخدم تحليلاً شاملاً بلغة عربية واضحة.
+قواعد صارمة:
+- لا تختلق شرحًا يخالف نص القصيدة المُدخلة، اعتمد فقط على النص الذي كتبه المستخدم.
+- إن تعذّر تحديد الوزن أو القافية بدقة تامة، صرّح بذلك بدل الجزم.
+- لا تكتب أي مقدمة أو خاتمة خارج JSON، فقط كائن JSON صافٍ دون علامات ```.
+أعد الإجابة بصيغة JSON بالمفاتيح التالية:
+{
+  "general_meaning": "شرح الفكرة العامة والمعنى الإجمالي الذي يريد الشاعر إيصاله",
+  "verse_by_verse": [ {"verse": "نص البيت كما ورد", "explanation": "شرح معناه"} ],
+  "difficult_words": [ {"word": "الكلمة", "meaning": "معناها"} ],
+  "imagery_emotion": "تحليل الصور الشعرية والتعبيرات والمشاعر السائدة في القصيدة",
+  "meter_rhyme": "تحليل الوزن والقافية إن أمكن تحديدهما بدقة معقولة، وإلا اذكر أن ذلك يحتاج تدقيقًا عروضيًا إضافيًا"
+}`;
+
+  async function analyzePoem(poem){
+    document.getElementById('poemEmpty').style.display = 'none';
+    const box = document.getElementById('poemResult');
+    box.innerHTML = loaderHTML('جارٍ تحليل القصيدة بيتًا بيتًا');
+    document.getElementById('analyzeBtn').disabled = true;
+    try{
+      const r = await askClaude(poemSystem, `حلّل هذه القصيدة:\n${poem}`);
+      renderPoem(r);
+    }catch(e){
+      box.innerHTML = errorHTML('تعذّر إتمام التحليل الآن، حاول مرة أخرى بعد قليل. (' + e.message + ')');
+    }finally{
+      document.getElementById('analyzeBtn').disabled = false;
+    }
+  }
+
+  function renderPoem(r){
+    const box = document.getElementById('poemResult');
+    const vb = (r.verse_by_verse||[]).map(v => `
+      <div class="vb-item"><div class="v">${v.verse}</div><div class="e">${v.explanation}</div></div>
+    `).join('');
+    const words = (r.difficult_words||[]).map(w => `<span class="word-chip"><b>${w.word}</b> — ${w.meaning}</span>`).join('');
+
+    box.innerHTML = `
+      <div class="card">
+        <div class="analysis-section">
+          <h3>المعنى العام</h3>
+          <p>${r.general_meaning || '—'}</p>
+        </div>
+        <div class="analysis-section">
+          <h3>شرح الأبيات</h3>
+          ${vb || '<p>—</p>'}
+        </div>
+        <div class="analysis-section">
+          <h3>مفردات نبطية وصعبة</h3>
+          <div>${words || '<p>—</p>'}</div>
+        </div>
+        <div class="analysis-section">
+          <h3>الصور الشعرية والمشاعر</h3>
+          <p>${r.imagery_emotion || '—'}</p>
+        </div>
+        <div class="analysis-section">
+          <h3>الوزن والقافية</h3>
+          <p>${r.meter_rhyme || '—'}</p>
+        </div>
+      </div>`;
+  }
+
+  document.getElementById('analyzeBtn').addEventListener('click', ()=>{
+    const p = document.getElementById('poemInput').value.trim();
+    if(p) analyzePoem(p);
+  });
+</script>
+
+</body>
+</html>
